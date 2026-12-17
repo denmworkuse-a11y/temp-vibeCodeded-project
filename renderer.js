@@ -347,6 +347,7 @@ async function checkout() {
     return;
   }
   cart = [];
+  renderCart(); // одразу показуємо порожній кошик, не чекаючи запису в історію
   const hist = await record("Оформлено замовлення на " + total + " грн");
   if (!hist.ok) $("cart-error").textContent = "Замовлення збережено, але не записано в історію: " + hist.error;
   setBusy(false); // викликає renderCart()
