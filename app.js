@@ -62,3 +62,49 @@ function validateSneaker(sneaker) {
   }
   return { ok: true };
 }
+
+// ===== Кошик =====
+
+// Максимальна кількість одного товару в кошику (так само перевіряє db.js)
+const MAX_CART_QTY = 99;
+
+// Кошик: додає товар (кількість 1) або збільшує кількість, якщо він уже є.
+// Повертає НОВИЙ масив. Елемент кошика: { id, name, price, qty }.
+function addToCart(cart, product) {
+  if (cart.some((item) => item.id === product.id)) {
+    return changeCartQty(cart, product.id, 1);
+  }
+  return [...cart, { id: product.id, name: product.name, price: product.price, qty: 1 }];
+}
+
+// Змінює кількість на delta (+1 / −1). Якщо кількість стає 0 або менше,
+// товар прибирається. Верхня межа — MAX_CART_QTY. Повертає НОВИЙ масив.
+function changeCartQty(cart, id, delta) {
+  return cart
+    .map((item) => (item.id === id
+      ? { ...item, qty: Math.min(MAX_CART_QTY, item.qty + delta) }
+      : item))
+    .filter((item) => item.qty > 0);
+}
+
+// Прибирає товар із кошика повністю. Повертає НОВИЙ масив.
+function removeFromCart(cart, id) {
+  return cart.filter((item) => item.id !== id);
+}
+
+// Загальна сума кошика, грн. Рахуємо в копійках, щоб уникнути похибок дробових чисел.
+function cartTotal(cart) {
+  const cents = cart.reduce((sum, item) => sum + Math.round(item.price * 100) * item.qty, 0);
+  return cents / 100;
+}
+
+// Узгоджує кошик із каталогом після перезавантаження списку:
+// видалені з бази товари прибирає, назви й ціни оновлює. Повертає НОВИЙ масив.
+function syncCartWithCatalog(cart, catalog) {
+  return cart
+    .map((item) => {
+      const product = catalog.find((p) => p.id === item.id);
+      return product ? { ...item, name: product.name, price: product.price } : null;
+    })
+    .filter(Boolean);
+}

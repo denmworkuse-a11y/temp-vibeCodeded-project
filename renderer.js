@@ -17,6 +17,7 @@ let currentId = null;   // який запис відкритий (рядок id
 let editId = null;      // який запис редагуємо (null = створюємо новий)
 let isLoading = false;  // іде завантаження списку
 let busy = false;       // іде запит на зміну (захист від подвійних кліків)
+let cart = [];          // кошик у пам'яті вікна: { id, name, price, qty }
 
 /* ===== Допоміжні функції ===== */
 
@@ -66,6 +67,7 @@ function setBusy(on) {
   const ids = ["add-btn", "back-btn", "edit-btn", "delete-btn", "cancel-btn"];
   for (const id of ids) $(id).disabled = on;
   form.querySelector("[type=submit]").disabled = on;
+  renderCart(); // кнопки кошика блокуються на час запиту
 }
 
 function setLoading(on) {
@@ -87,6 +89,8 @@ async function loadProducts() {
     return false;
   }
   products = res.data;
+  cart = syncCartWithCatalog(cart, products); // видалені/змінені товари в кошику
+  renderCart();
   renderList();
   return true;
 }
@@ -129,12 +133,22 @@ async function record(text) {
 function renderList() {
   const found = searchSneakers(products, $("search").value); // з app.js
   $("grid").replaceChildren(...found.map((p) => {
+    // обгортка потрібна, бо кнопка не може лежати всередині кнопки-картки
+    const item = el("div", "card-item");
     const card = el("button", "card");
     const body = el("div", "card__body");
     body.append(el("span", "muted", p.brand), el("h3", "", p.name), price(p));
     card.append(photo(p), body);
     card.addEventListener("click", () => openView(p.id));
-    return card;
+
+    const addBtn = el("button", "cart-btn", "У кошик");
+    addBtn.type = "button";
+    addBtn.addEventListener("click", () => {
+      cart = addToCart(cart, p);
+      renderCart();
+    });
+    item.append(card, addBtn);
+    return item;
   }));
   if (!found.length && !isLoading) {
     const text = products.length ? "Нічого не знайдено" : "Каталог порожній";
@@ -277,6 +291,74 @@ $("delete-btn").addEventListener("click", async () => {
   setBusy(false);
 });
 
+/* ===== Кошик ===== */
+
+// Рядок кошика: назва, сума за позицію, кнопки − / + та «Прибрати»
+function cartRow(item) {
+  const li = el("li", "cart__row");
+  const mkBtn = (label, onClick) => {
+    const b = el("button", "cart-btn", label);
+    b.type = "button";
+    b.disabled = busy;
+    b.addEventListener("click", onClick);
+    return b;
+  };
+  li.append(
+    el("span", "cart__name", item.name),
+    el("span", "muted", item.price + " грн × " + item.qty + " = " + cartTotal([item]) + " грн"),
+    mkBtn("−", () => { cart = changeCartQty(cart, item.id, -1); renderCart(); }),
+    el("span", "cart__qty", item.qty),
+    mkBtn("+", () => { cart = changeCartQty(cart, item.id, 1); renderCart(); }),
+    mkBtn("Прибрати", () => { cart = removeFromCart(cart, item.id); renderCart(); })
+  );
+  return li;
+}
+
+// Малює панель кошика. Кнопка «Оформити замовлення» неактивна, якщо кошик порожній
+function renderCart() {
+  $("cart-items").replaceChildren(...(cart.length
+    ? cart.map(cartRow)
+    : [el("li", "muted", "Кошик порожній")]));
+  $("cart-total").textContent = "Разом: " + cartTotal(cart) + " грн";
+  $("cart-order").disabled = busy || cart.length === 0;
+}
+
+// Оформлення: надсилаємо в базу лише id, назву, ціну й кількість; суму там рахують наново
+async function checkout() {
+  if (busy || cart.length === 0) return;
+  $("cart-error").textContent = "";
+  const items = cart.map(({ id, name, price, qty }) => ({ id, name, price, qty }));
+  const total = cartTotal(cart);
+  setBusy(true);
+  const res = await call(() => window.api.ordersCreate(items));
+  if (!res.ok) {
+    $("cart-error").textContent = res.error; // кошик не чіпаємо
+    setBusy(false);
+    return;
+  }
+  cart = [];
+  const hist = await record("Оформлено замовлення на " + total + " грн");
+  if (!hist.ok) $("cart-error").textContent = "Замовлення збережено, але не записано в історію: " + hist.error;
+  setBusy(false); // викликає renderCart()
+}
+
+// Панель кошика будуємо один раз і додаємо під список на екрані каталогу
+function buildCartPanel() {
+  const panel = el("section", "cart");
+  const items = el("ul", "cart__items");
+  items.id = "cart-items";
+  const total = el("div", "cart__total");
+  total.id = "cart-total";
+  const error = el("p", "error");
+  error.id = "cart-error";
+  const order = el("button", "cart-btn cart-btn--primary", "Оформити замовлення");
+  order.id = "cart-order";
+  order.type = "button";
+  order.addEventListener("click", checkout);
+  panel.append(el("h2", "", "Кошик"), items, total, error, order);
+  $("list-screen").append(panel);
+}
+
 /* ===== Запуск ===== */
 
 for (const [value, label] of Object.entries(STYLES)) {
@@ -289,6 +371,9 @@ $("add-btn").addEventListener("click", () => openForm(null));
 $("edit-btn").addEventListener("click", () => openForm(currentId));
 $("back-btn").addEventListener("click", () => show("list"));
 $("cancel-btn").addEventListener("click", closeForm);
+
+buildCartPanel();
+renderCart();
 
 async function init() {
   await Promise.all([loadProducts(), loadHistory()]);

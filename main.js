@@ -38,6 +38,29 @@ handle('sneakers:delete', (id) => db.removeSneaker(id));
 handle('history:list', () => db.listHistory());
 handle('history:create', (action) => db.addHistory(action));
 
+// Перевірка товарів замовлення: хоча б один товар, кількості й ціни — додатні числа
+function checkOrderItems(items) {
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new Error('Замовлення має містити хоча б один товар');
+  }
+  for (const it of items) {
+    if (typeof it !== 'object' || it === null) {
+      throw new Error('Некоректний товар у замовленні');
+    }
+    if (!Number.isInteger(it.qty) || it.qty <= 0) {
+      throw new Error('Кількість має бути цілим числом більше 0');
+    }
+    if (typeof it.price !== 'number' || !Number.isFinite(it.price) || it.price <= 0) {
+      throw new Error('Ціна має бути числом більше 0');
+    }
+  }
+}
+
+handle('orders:create', (items) => {
+  checkOrderItems(items);
+  return db.createOrder(items); // суму рахує db.js, а не вікно
+});
+
 app.whenReady().then(async () => {
   try {
     await db.connect();

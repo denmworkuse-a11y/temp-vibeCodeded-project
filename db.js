@@ -4,6 +4,7 @@ const URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017';
 const DB_NAME = 'kicklab'; // назва бази
 const SNEAKERS = 'sneakers'; // колекція 1: кросівки
 const HISTORY = 'history'; // колекція 2: історія дій
+const ORDERS = 'orders'; // колекція 3: замовлення
 const STYLES = ['running', 'basketball', 'casual'];
 let client = null;
 let db = null;
@@ -248,6 +249,37 @@ async function listHistory() {
  const docs = await d.collection(HISTORY).find({}).sort({ created_at: -1 }).limit(50).toArray();
  return docs.map(out);
 }
+// ---- Колекція 3: замовлення ----
+// Збирає товари замовлення з окремих перевірених полів (об'єкт із вікна не беремо як є)
+function cleanOrderItems(items) {
+ if (!Array.isArray(items) || items.length === 0) {
+ throw new Error('Замовлення має містити хоча б один товар');
+ }
+ if (items.length > 100) throw new Error('Забагато товарів у замовленні');
+ return items.map((it) => {
+ if (typeof it !== 'object' || it === null) throw new Error('Некоректний товар у замовленні');
+ const { id, name, price, qty } = it;
+ if (typeof name !== 'string' || name.trim() === '' || name.length > 50) {
+ throw new Error('Назва товару: непорожній текст до 50 символів');
+ }
+ if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) {
+ throw new Error('Ціна: число більше нуля');
+ }
+ if (!Number.isInteger(qty) || qty < 1 || qty > 99) {
+ throw new Error('Кількість: ціле число від 1 до 99');
+ }
+ return { productId: toObjectId(id), name: name.trim(), price, qty };
+ });
+}
+// Створює замовлення: суму рахуємо тут, суму з вікна не приймаємо
+async function createOrder(items) {
+ const d = await connect();
+ const clean = cleanOrderItems(items);
+ const cents = clean.reduce((sum, it) => sum + Math.round(it.price * 100) * it.qty, 0);
+ const doc = { items: clean, total: cents / 100, created_at: new Date() };
+ const res = await d.collection(ORDERS).insertOne(doc);
+ return { id: String(res.insertedId), total: doc.total };
+}
 async function close() {
  if (client) await client.close();
  client = null;
@@ -256,5 +288,5 @@ async function close() {
 module.exports = {
  connect, close,
  listSneakers, createSneaker, updateSneaker, removeSneaker,
- addHistory, listHistory
+ addHistory, listHistory, createOrder
 };

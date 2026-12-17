@@ -8,5 +8,6 @@ contextBridge.exposeInMainWorld('api', {
   sneakersUpdate: (id, data) => ipcRenderer.invoke('sneakers:update', id, data),
   sneakersDelete: (id) => ipcRenderer.invoke('sneakers:delete', id),
   historyList: () => ipcRenderer.invoke('history:list'),
-  historyCreate: (action) => ipcRenderer.invoke('history:create', action)
+  historyCreate: (action) => ipcRenderer.invoke('history:create', action),
+  ordersCreate: (items) => ipcRenderer.invoke('orders:create', items)
 });
