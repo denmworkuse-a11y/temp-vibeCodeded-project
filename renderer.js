@@ -12,7 +12,7 @@ const STYLES = {
   date        – дата появи (для сортування «Спочатку нові»)
   popularity  – для сортування «За популярністю»
 */
-const PRODUCTS = [
+let PRODUCTS = [
   {
     id: 1, brand: "Vektor", name: "Vektor Pulse 2", style: "running",
     price: 4290, oldPrice: null, colors: ["Білий", "Помаранчевий"],
@@ -158,8 +158,7 @@ function show(screen) {
 
 // Екран 1: список із пошуком
 function renderList() {
-  const q = $("search").value.trim().toLowerCase();
-  const found = PRODUCTS.filter((p) => (p.name + " " + p.brand).toLowerCase().includes(q));
+  const found = searchSneakers(PRODUCTS, $("search").value); // функція з app.js
   $("grid").replaceChildren(...found.map((p) => {
     const card = el("button", "card");
     const body = el("div", "card__body");
@@ -215,14 +214,17 @@ form.addEventListener("submit", (e) => {
     image: v("image"), description: v("description"),
     sizes: split(v("sizes")), colors: split(v("colors"))
   };
-  if (!data.name || !data.brand || !(data.price > 0)) {
-    $("error").textContent = "Заповни назву, бренд і ціну (більше 0).";
+  const check = validateSneaker(data); // функція з app.js
+  if (!check.ok) {
+    $("error").textContent = check.error;
     return;
   }
   let id = editId;
   if (id === null) {
-    id = Math.max(0, ...PRODUCTS.map((p) => p.id)) + 1;
-    PRODUCTS.unshift({ id, oldPrice: null, ...data });
+    // id можуть бути і числами, і рядками, тому беремо максимум лише з чисел
+    const numericIds = PRODUCTS.map((p) => p.id).filter((x) => typeof x === "number");
+    id = Math.max(0, ...numericIds) + 1;
+    PRODUCTS = addSneaker(PRODUCTS, { id, oldPrice: null, ...data }); // функція з app.js
     $("search").value = "";
     renderList();
     show("list");
