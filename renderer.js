@@ -265,6 +265,16 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("form-screen").hidden && !busy) closeForm();
 });
 
+// Ctrl+N (на Mac Cmd+N) відкриває форму додавання й ставить курсор у перше поле.
+// Перевіряємо e.code, а не e.key, щоб працювало і в українській розкладці.
+document.addEventListener("keydown", (e) => {
+  if (e.code !== "KeyN" || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+  e.preventDefault();
+  // форма вже відкрита (користувач, імовірно, друкує) або іде запит до бази: нічого не робимо
+  if (!$("form-screen").hidden || busy) return;
+  openForm(null); // openForm сама ставить фокус на поле «name»
+});
+
 /* ===== Видалення ===== */
 
 $("delete-btn").addEventListener("click", async () => {
