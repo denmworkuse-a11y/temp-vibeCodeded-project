@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="KickLab: кросівки для бігу, баскетболу та на кожен день">
+  <title>KickLab: кросівки для твого ритму</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container">
+    <!-- Банер «Модель тижня»: заповнює js/home.js -->
+    <section class="section">
+      <div class="hero" id="hero"></div>
+    </section>
+
+    <section class="section">
+      <div class="section__head">
+        <h2>Новинки</h2>
+        <a class="link" href="catalog.html">Увесь каталог →</a>
+      </div>
+      <div class="grid" id="new-grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section__head"><h2>Хіти продажу</h2></div>
+      <div class="grid" id="hit-grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section__head">
+        <h2>Обери свій стиль</h2>
+        <a class="link" id="style-link" href="catalog.html">Дивитися в каталозі →</a>
+      </div>
+      <div class="styles" id="style-tiles"></div>
+      <div class="grid styles__result" id="style-grid"></div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>
