@@ -42,3 +42,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 textarea.input { resize: vertical; }
 .error { color: #c62828; margin-bottom: 12px; }
 .panel .actions { margin-bottom: 0; }
+.loading { margin: 12px 0; }
+
+.btn--danger {
+  background: transparent;
+  color: #d93025;
+  border: 1px solid #d93025;
+}
+.btn--danger:hover { background: #d93025; color: #fff; }
+
+.history { margin-top: 32px; }
+.history ul { list-style: none; padding: 0; margin: 8px 0 0; }
+.history li { padding: 6px 0; border-bottom: 1px solid rgba(128, 128, 128, 0.25); }
+
+button:disabled { opacity: 0.6; cursor: not-allowed; }

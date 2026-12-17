@@ -15,18 +15,27 @@
   <main class="container">
     <!-- Екран 1: список -->
     <section id="list-screen">
-      <h1>Каталог</h1>
-      <input class="input search" id="search" type="search" placeholder="Пошук за назвою або брендом">
-      <div class="grid" id="grid"></div>
-    </section>
+  <h1>Каталог</h1>
+  <input class="input search" id="search" type="search" placeholder="Пошук за назвою або брендом">
+  <p class="muted loading" id="loading">Завантаження…</p>
+  <p class="error" id="list-error"></p>
+  <div class="grid" id="grid"></div>
+
+  <div class="history">
+    <h2>Останні дії</h2>
+    <ul id="history"></ul>
+  </div>
+</section>
 
     <!-- Екран 2: перегляд -->
     <section id="view-screen" hidden>
       <div class="actions">
-        <button class="btn btn--outline" id="back-btn">← Назад</button>
-        <button class="btn" id="edit-btn">Редагувати</button>
-      </div>
-      <div class="product" id="product"></div>
+  <button class="btn btn--outline" id="back-btn">← Назад</button>
+  <button class="btn" id="edit-btn">Редагувати</button>
+  <button class="btn btn--danger" id="delete-btn">Видалити</button>
+</div>
+<p class="error" id="view-error"></p>
+<div class="product" id="product"></div>
     </section>
 
     <!-- Екран 3: форма -->

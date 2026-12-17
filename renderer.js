@@ -1,4 +1,4 @@
-/* KickLab: дані-заглушка (база буде в практичній №6) */
+/* KickLab: екрани та робота з базою через window.api */
 
 const STYLES = {
   running: "Біг",
@@ -6,127 +6,19 @@ const STYLES = {
   casual: "Повсякденні"
 };
 
-/*
-  id          – унікальний номер (product.html?id=1)
-  oldPrice    – стара ціна або null
-  date        – дата появи (для сортування «Спочатку нові»)
-  popularity  – для сортування «За популярністю»
-*/
-let PRODUCTS = [
-  {
-    id: 1, brand: "Vektor", name: "Vektor Pulse 2", style: "running",
-    price: 4290, oldPrice: null, colors: ["Білий", "Помаранчевий"],
-    sizes: [39, 40, 41, 42, 43, 44], image: "images/sneaker-1.jpg",
-    isNew: true, isHit: true, date: "2026-11-28", popularity: 96,
-    description: "Білі бігові кросівки з помаранчевими акцентами. Сітчастий верх пропускає повітря, а пружна підошва допомагає на тренуваннях.",
-    reviews: [
-      { author: "Андрій", rating: 5, text: "Дуже легкі, після 10 км ноги не втомлюються." },
-      { author: "Марта", rating: 4, text: "Зручні, але трохи маломірять." }
-    ]
-  },
-  {
-    id: 2, brand: "Nimbra", name: "Nimbra Cloud Black", style: "running",
-    price: 3890, oldPrice: 4500, colors: ["Чорний"],
-    sizes: [36, 37, 38, 39, 40, 41], image: "images/sneaker-2.jpg",
-    isNew: false, isHit: true, date: "2026-08-15", popularity: 91,
-    description: "Повністю чорні бігові кросівки з товстою м'якою підошвою та сітчастим верхом. Для довгих дистанцій і прогулянок.",
-    reviews: [{ author: "Софія", rating: 5, text: "Ніби ходиш по хмарах!" }]
-  },
-  {
-    id: 3, brand: "Strido", name: "Strido Breeze", style: "running",
-    price: 4790, oldPrice: null, colors: ["Блакитний", "Білий"],
-    sizes: [40, 41, 42, 43, 44, 45], image: "images/sneaker-3.jpg",
-    isNew: true, isHit: false, date: "2026-11-10", popularity: 68,
-    description: "Легкі блакитні бігові кросівки з білою підошвою. Дихаюча сітка для тренувань у теплу пору.",
-    reviews: [{ author: "Богдан", rating: 4, text: "Дихають чудово, у спеку дуже комфортно." }]
-  },
-  {
-    id: 4, brand: "Vektor", name: "Vektor Trail Grip", style: "running",
-    price: 2990, oldPrice: null, colors: ["Зелений"],
-    sizes: [37, 38, 39, 40, 41, 42], image: "images/sneaker-4.jpg",
-    isNew: false, isHit: false, date: "2026-05-20", popularity: 55,
-    description: "Трейлові кросівки кольору хакі з глибоким протектором для лісових і ґрунтових стежок.",
-    reviews: [{ author: "Ірина", rating: 4, text: "Добре тримають на мокрій стежці." }]
-  },
-  {
-    id: 5, brand: "Hoopra", name: "Hoopra Skyline", style: "basketball",
-    price: 5490, oldPrice: null, colors: ["Червоний", "Чорний"],
-    sizes: [41, 42, 43, 44, 45, 46], image: "images/sneaker-5.jpg",
-    isNew: true, isHit: true, date: "2026-12-01", popularity: 98,
-    description: "Високі червоно-чорні баскетбольні кросівки з фіксацією щиколотки та чіпкою підошвою.",
-    reviews: [
-      { author: "Макс", rating: 5, text: "Щиколотка тримається чудово." },
-      { author: "Денис", rating: 5, text: "Виглядають ще краще, ніж на фото." }
-    ]
-  },
-  {
-    id: 6, brand: "Hoopra", name: "Hoopra Dunk Zone", style: "basketball",
-    price: 4990, oldPrice: 5800, colors: ["Білий", "Синій"],
-    sizes: [40, 41, 42, 43, 44], image: "images/sneaker-6.jpg",
-    isNew: false, isHit: true, date: "2026-07-03", popularity: 87,
-    description: "Високі білі баскетбольні кросівки з синіми вставками для гри в залі та на майданчику.",
-    reviews: [{ author: "Олег", rating: 4, text: "Міцна підошва, добре для асфальту." }]
-  },
-  {
-    id: 7, brand: "Strido", name: "Strido Court Gold", style: "basketball",
-    price: 4390, oldPrice: null, colors: ["Чорний", "Золотий"],
-    sizes: [39, 40, 41, 42, 43, 44, 45], image: "images/sneaker-7.jpg",
-    isNew: false, isHit: false, date: "2026-03-18", popularity: 61,
-    description: "Чорні баскетбольні кросівки середньої висоти із золотистими деталями.",
-    reviews: [{ author: "Роман", rating: 4, text: "Легкі та маневрені." }]
-  },
-  {
-    id: 8, brand: "Nimbra", name: "Nimbra Royal Jump", style: "basketball",
-    price: 5990, oldPrice: null, colors: ["Фіолетовий", "Жовтий"],
-    sizes: [42, 43, 44, 45, 46], image: "images/sneaker-8.jpg",
-    isNew: true, isHit: false, date: "2026-10-22", popularity: 74,
-    description: "Яскраві фіолетово-жовті баскетбольні кросівки з високим берцем.",
-    reviews: [{ author: "Тарас", rating: 5, text: "М'яке приземлення, коліна дякують." }]
-  },
-  {
-    id: 9, brand: "Urbo", name: "Urbo Clean White", style: "casual",
-    price: 3290, oldPrice: null, colors: ["Білий"],
-    sizes: [36, 37, 38, 39, 40, 41, 42, 43], image: "images/sneaker-9.jpg",
-    isNew: false, isHit: true, date: "2026-04-11", popularity: 94,
-    description: "Мінімалістичні білі кросівки з гладким верхом. Пасують майже до будь-якого одягу.",
-    reviews: [
-      { author: "Катя", rating: 5, text: "Ношу майже щодня, дуже стильні." },
-      { author: "Юля", rating: 4, text: "Гарні, але світлий колір швидко брудниться." }
-    ]
-  },
-  {
-    id: 10, brand: "Urbo", name: "Urbo Suede Sand", style: "casual",
-    price: 2790, oldPrice: 3400, colors: ["Бежевий"],
-    sizes: [37, 38, 39, 40, 41, 42, 43, 44], image: "images/sneaker-10.jpg",
-    isNew: false, isHit: false, date: "2026-02-06", popularity: 79,
-    description: "Бежеві замшеві кеди зі світлою підошвою для спокійного повсякденного образу.",
-    reviews: [{ author: "Назар", rating: 4, text: "Прості й зручні." }]
-  },
-  {
-    id: 11, brand: "Nimbra", name: "Nimbra Mellow", style: "casual",
-    price: 3590, oldPrice: null, colors: ["Сірий", "Зелений"],
-    sizes: [36, 37, 38, 39, 40, 41], image: "images/sneaker-11.jpg",
-    isNew: true, isHit: false, date: "2026-11-02", popularity: 66,
-    description: "Ретро-кросівки в сіро-оливкових тонах із замшевими вставками та кремовою підошвою.",
-    reviews: [{ author: "Аліна", rating: 5, text: "Неймовірно приємний колір." }]
-  },
-  {
-    id: 12, brand: "Vektor", name: "Vektor Chunk Black", style: "casual",
-    price: 3990, oldPrice: null, colors: ["Чорний"],
-    sizes: [39, 40, 41, 42, 43, 44], image: "images/sneaker-12.jpg",
-    isNew: true, isHit: true, date: "2026-12-07", popularity: 89,
-    description: "Чорні кросівки на масивній рельєфній платформі в міському стилі.",
-    reviews: [{ author: "Влад", rating: 5, text: "Усі питають, де купив." }]
-  }
-];
+const HISTORY_LIMIT = 10;
 
-
-/* ===== Логіка трьох екранів ===== */
 const $ = (id) => document.getElementById(id);
 const form = $("form");
 const fields = form.elements;
-let currentId = null; // який запис відкритий
-let editId = null;    // який запис редагуємо (null = створюємо новий)
+
+let products = [];      // список, завантажений з бази
+let currentId = null;   // який запис відкритий (рядок id з MongoDB)
+let editId = null;      // який запис редагуємо (null = створюємо новий)
+let isLoading = false;  // іде завантаження списку
+let busy = false;       // іде запит на зміну (захист від подвійних кліків)
+
+/* ===== Допоміжні функції ===== */
 
 // Створює HTML-елемент із класом і текстом
 function el(tag, className, text) {
@@ -134,6 +26,19 @@ function el(tag, className, text) {
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
+}
+
+// Обгортка: будь-який виклик window.api завжди повертає { ok, data | error }
+async function call(request) {
+  try {
+    return await request();
+  } catch (err) {
+    return { ok: false, error: (err && err.message) || "Невідома помилка" };
+  }
+}
+
+function findProduct(id) {
+  return products.find((p) => p.id === id);
 }
 
 function photo(p) {
@@ -156,9 +61,73 @@ function show(screen) {
   window.scrollTo(0, 0);
 }
 
-// Екран 1: список із пошуком
+function setBusy(on) {
+  busy = on;
+  const ids = ["add-btn", "back-btn", "edit-btn", "delete-btn", "cancel-btn"];
+  for (const id of ids) $(id).disabled = on;
+  form.querySelector("[type=submit]").disabled = on;
+}
+
+function setLoading(on) {
+  isLoading = on;
+  $("loading").hidden = !on;
+}
+
+/* ===== Завантаження даних ===== */
+
+// Завантажує список із бази. Повертає true, якщо вдалося.
+async function loadProducts() {
+  setLoading(true);
+  $("list-error").textContent = "";
+  const res = await call(() => window.api.sneakersList());
+  setLoading(false);
+  if (!res.ok) {
+    $("list-error").textContent = res.error;
+    renderList();
+    return false;
+  }
+  products = res.data;
+  renderList();
+  return true;
+}
+
+function historyText(item) {
+  if (typeof item === "string") return item;
+  const text = item.action || item.text || "";
+  const when = item.date || item.createdAt;
+  return when ? new Date(when).toLocaleString("uk-UA") + " — " + text : text;
+}
+
+async function loadHistory() {
+  const res = await call(() => window.api.historyList());
+  const box = $("history");
+  if (!res.ok) {
+    box.replaceChildren(el("li", "error", res.error));
+    return;
+  }
+  let items = res.data.slice();
+  // якщо записи мають дату — найновіші зверху
+  if (items.length && typeof items[0] === "object") {
+    const time = (i) => new Date(i.date || i.createdAt || 0).getTime();
+    items.sort((a, b) => time(b) - time(a));
+  }
+  items = items.slice(0, HISTORY_LIMIT);
+  box.replaceChildren(...(items.length
+    ? items.map((i) => el("li", "", historyText(i)))
+    : [el("li", "muted", "Поки що немає дій")]));
+}
+
+// Записує дію в історію й оновлює список дій. Повертає { ok, error }
+async function record(text) {
+  const res = await call(() => window.api.historyCreate(text));
+  await loadHistory();
+  return res;
+}
+
+/* ===== Екран 1: список із пошуком ===== */
+
 function renderList() {
-  const found = searchSneakers(PRODUCTS, $("search").value); // функція з app.js
+  const found = searchSneakers(products, $("search").value); // з app.js
   $("grid").replaceChildren(...found.map((p) => {
     const card = el("button", "card");
     const body = el("div", "card__body");
@@ -167,30 +136,38 @@ function renderList() {
     card.addEventListener("click", () => openView(p.id));
     return card;
   }));
-  if (!found.length) $("grid").append(el("p", "empty", "Нічого не знайдено"));
+  if (!found.length && !isLoading) {
+    const text = products.length ? "Нічого не знайдено" : "Каталог порожній";
+    $("grid").append(el("p", "empty", text));
+  }
 }
 
-// Екран 2: один запис
+/* ===== Екран 2: один запис ===== */
+
 function openView(id) {
-  const p = PRODUCTS.find((x) => x.id === id);
+  const p = findProduct(id);
+  if (!p) { show("list"); return; }
   currentId = id;
+  $("view-error").textContent = "";
   const info = el("div", "info");
   const sizes = el("div", "sizes");
   sizes.append(...p.sizes.map((s) => el("span", "size", s)));
-  info.append(el("span", "muted", p.brand + " · " + STYLES[p.style]), el("h1", "", p.name),
+  info.append(el("span", "muted", p.brand + " · " + (STYLES[p.style] || p.style)), el("h1", "", p.name),
     price(p), el("div", "", "Кольори: " + (p.colors.join(", ") || "не вказано")),
     sizes, el("p", "", p.description));
   $("product").replaceChildren(photo(p), info);
   show("view");
 }
 
-// Екран 3: форма (id = null означає новий запис)
+/* ===== Екран 3: форма ===== */
+
+// id = null означає новий запис
 function openForm(id) {
   editId = id;
   form.reset();
   $("error").textContent = "";
   $("form-title").textContent = id === null ? "Нові кросівки" : "Редагування";
-  const p = PRODUCTS.find((x) => x.id === id);
+  const p = findProduct(id);
   if (p) {
     for (const k of ["name", "brand", "price", "style", "image", "description"]) fields.namedItem(k).value = p[k];
     fields.namedItem("sizes").value = p.sizes.join(", ");
@@ -206,33 +183,61 @@ function closeForm() {
 
 const split = (text) => text.split(",").map((x) => x.trim()).filter(Boolean);
 
-form.addEventListener("submit", (e) => {
-  e.preventDefault();
+// Розміри, що є числами, зберігаємо числами (як було в даних-заглушці)
+const toSize = (x) => (x !== "" && Number.isFinite(Number(x)) ? Number(x) : x);
+
+// Лише поля, які дозволено змінювати з вікна
+function readForm() {
   const v = (k) => fields.namedItem(k).value.trim();
-  const data = {
-    name: v("name"), brand: v("brand"), price: Number(v("price")), style: v("style"),
-    image: v("image"), description: v("description"),
-    sizes: split(v("sizes")), colors: split(v("colors"))
+  return {
+    name: v("name"),
+    brand: v("brand"),
+    price: Number(v("price")),
+    style: v("style"),
+    image: v("image"),
+    description: v("description"),
+    sizes: split(v("sizes")).map(toSize),
+    colors: split(v("colors"))
   };
-  const check = validateSneaker(data); // функція з app.js
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (busy) return;
+
+  const data = readForm();
+  const check = validateSneaker(data); // з app.js
   if (!check.ok) {
     $("error").textContent = check.error;
     return;
   }
-  let id = editId;
-  if (id === null) {
-    // id можуть бути і числами, і рядками, тому беремо максимум лише з чисел
-    const numericIds = PRODUCTS.map((p) => p.id).filter((x) => typeof x === "number");
-    id = Math.max(0, ...numericIds) + 1;
-    PRODUCTS = addSneaker(PRODUCTS, { id, oldPrice: null, ...data }); // функція з app.js
-    $("search").value = "";
-    renderList();
-    show("list");
-  } else {
-    Object.assign(PRODUCTS.find((p) => p.id === id), data);
-    renderList();
-    openView(id);
+
+  const id = editId;
+  const isNew = id === null;
+  $("error").textContent = "";
+  setBusy(true);
+
+  const res = isNew
+    ? await call(() => window.api.sneakersCreate(data))
+    : await call(() => window.api.sneakersUpdate(id, data));
+
+  if (!res.ok) {
+    $("error").textContent = res.error;
+    setBusy(false);
+    return;
   }
+
+  // запис збережено: оновлюємо список і пишемо в історію
+  $("search").value = isNew ? "" : $("search").value;
+  const listOk = await loadProducts();
+  const hist = await record((isNew ? "Додано: " : "Змінено: ") + data.name);
+
+  if (isNew || !listOk) show("list"); else openView(id);
+  if (!hist.ok) {
+    const target = isNew || !listOk ? "list-error" : "view-error";
+    $(target).textContent = "Збережено, але не записано в історію: " + hist.error;
+  }
+  setBusy(false);
 });
 
 // Enter зберігає (і в описі теж), Esc закриває форму
@@ -243,8 +248,36 @@ form.addEventListener("keydown", (e) => {
   }
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !$("form-screen").hidden) closeForm();
+  if (e.key === "Escape" && !$("form-screen").hidden && !busy) closeForm();
 });
+
+/* ===== Видалення ===== */
+
+$("delete-btn").addEventListener("click", async () => {
+  if (busy || currentId === null) return;
+  const id = currentId;
+  const p = findProduct(id);
+  if (!p) return;
+  if (!confirm("Видалити запис?")) return;
+
+  $("view-error").textContent = "";
+  setBusy(true);
+  const res = await call(() => window.api.sneakersDelete(id));
+  if (!res.ok) {
+    $("view-error").textContent = res.error;
+    setBusy(false);
+    return;
+  }
+
+  currentId = null;
+  await loadProducts();
+  const hist = await record("Видалено: " + p.name);
+  show("list");
+  if (!hist.ok) $("list-error").textContent = "Видалено, але не записано в історію: " + hist.error;
+  setBusy(false);
+});
+
+/* ===== Запуск ===== */
 
 for (const [value, label] of Object.entries(STYLES)) {
   const option = el("option", "", label);
@@ -256,4 +289,8 @@ $("add-btn").addEventListener("click", () => openForm(null));
 $("edit-btn").addEventListener("click", () => openForm(currentId));
 $("back-btn").addEventListener("click", () => show("list"));
 $("cancel-btn").addEventListener("click", closeForm);
-renderList();
+
+async function init() {
+  await Promise.all([loadProducts(), loadHistory()]);
+}
+init();
