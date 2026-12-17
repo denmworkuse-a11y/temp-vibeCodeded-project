@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'">
+  <title>KickLab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="logo">Kick<span>Lab</span></div>
+    <button class="btn" id="add-btn">+ Додати кросівки</button>
+  </header>
+
+  <main class="container">
+    <!-- Екран 1: список -->
+    <section id="list-screen">
+      <h1>Каталог</h1>
+      <input class="input search" id="search" type="search" placeholder="Пошук за назвою або брендом">
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <!-- Екран 2: перегляд -->
+    <section id="view-screen" hidden>
+      <div class="actions">
+        <button class="btn btn--outline" id="back-btn">← Назад</button>
+        <button class="btn" id="edit-btn">Редагувати</button>
+      </div>
+      <div class="product" id="product"></div>
+    </section>
+
+    <!-- Екран 3: форма -->
+    <section id="form-screen" hidden>
+      <form class="panel" id="form" novalidate>
+        <h2 id="form-title"></h2>
+        <label class="field">Назва *<input class="input" name="name"></label>
+        <label class="field">Бренд *<input class="input" name="brand"></label>
+        <label class="field">Ціна, грн *<input class="input" name="price" type="number" min="1"></label>
+        <label class="field">Стиль<select class="input" name="style"></select></label>
+        <label class="field">Розміри (через кому)<input class="input" name="sizes" placeholder="40, 41, 42"></label>
+        <label class="field">Кольори (через кому)<input class="input" name="colors" placeholder="Чорний, Білий"></label>
+        <label class="field">Фото<input class="input" name="image" placeholder="images/sneaker-1.jpg"></label>
+        <label class="field">Опис (Shift+Enter: новий рядок)<textarea class="input" name="description" rows="4"></textarea></label>
+        <p class="error" id="error"></p>
+        <div class="actions">
+          <button class="btn" type="submit">Зберегти (Enter)</button>
+          <button class="btn btn--outline" type="button" id="cancel-btn">Скасувати (Esc)</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
