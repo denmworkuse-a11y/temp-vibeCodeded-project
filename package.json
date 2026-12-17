@@ -1,0 +1,12 @@
+{
+ "name": "my-site-app",
+ "version": "1.0.0",
+ "description": "Десктопна програма мого сайту",
+ "main": "main.js",
+ "scripts": {
+  "start": "electron ."
+ },
+ "devDependencies": {
+  "electron": "^45.8.1"
+ }
+}
